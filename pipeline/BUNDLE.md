@@ -140,7 +140,7 @@ OPENAI_API_KEY=…  [FIRECRAWL_API_KEY=…]  node pipeline/research-concall.mjs 
 ```
 
 - **C.6 risks** — a handful of TARGETED web queries (OpenAI Responses `web_search` → Firecrawl
-  `/v1/search` fallback) surface risks **not** volunteered on the call: pending litigation,
+  `/v2/search` fallback) surface risks **not** volunteered on the call: pending litigation,
   SEBI/regulatory overhang, promoter pledge/stake changes, related-party flags, rating actions.
   Each `risk` string ends with a real `(Source: <URL>)`; `source` is `"Web"`. **Empty array if
   nothing is found — never a fabricated risk.**
