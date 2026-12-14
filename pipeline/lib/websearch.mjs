@@ -1,6 +1,6 @@
 // websearch.mjs — medium-depth web research for Step 8. Two providers, tried in order per query:
 //   1. OpenAI Responses API with the built-in `web_search` tool (preferred — model searches + cites).
-//   2. Firecrawl /v1/search (FIRECRAWL_API_KEY) — title + snippet + URL per hit.
+//   2. Firecrawl /v2/search (FIRECRAWL_API_KEY) — title + snippet + URL per hit.
 // gatherWebContext() runs a handful of TARGETED queries and returns a single context blob (with
 // inline source URLs) plus a flat citation list. Never throws; a dead provider just yields less
 // context and the caller degrades (risks may end up empty — never fabricated).
@@ -65,16 +65,16 @@ function extractResponsesCitations(j) {
   return out;
 }
 
-/** Firecrawl /v1/search — returns [{url,title,snippet}] for a query. Throws on HTTP error. */
+/** Firecrawl /v2/search — returns [{url,title,snippet}] for a query. Throws on HTTP error. */
 export async function firecrawlSearch({ key, query, limit = 5, timeoutMs = 60000 }) {
-  const res = await timedFetch("https://api.firecrawl.dev/v1/search", {
+  const res = await timedFetch("https://api.firecrawl.dev/v2/search", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({ query, limit }),
   }, timeoutMs);
   if (!res.ok) throw new Error(`search HTTP ${res.status}`);
   const j = await res.json();
-  const rows = j?.data || j?.results || [];
+  const rows = Array.isArray(j?.data) ? j.data : (j?.data?.web || j?.results || []); // v2: hits in data.web
   return rows.map((r) => ({ url: r.url || r.link || "", title: r.title || "", snippet: r.description || r.snippet || r.markdown || "" }))
     .filter((r) => r.url);
 }

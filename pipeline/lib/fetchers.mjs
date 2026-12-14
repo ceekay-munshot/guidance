@@ -27,10 +27,10 @@ async function timedFetch(url, opts = {}, ms = 45000) {
 
 /** Firecrawl /scrape — parses a URL (incl. PDFs) to markdown text. */
 async function firecrawlScrape(url, key) {
-  const res = await timedFetch("https://api.firecrawl.dev/v1/scrape", {
+  const res = await timedFetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: false }),
+    body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: false, maxAge: 0 }), // maxAge 0 = always fresh (v1 default)
   }, 90000);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const j = await res.json();
